@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+# Archivos que el robot genera al calibrar y probar
+motores_config.json
+camara_config.json
+registro_pruebas.csv
