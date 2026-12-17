@@ -31,6 +31,8 @@ Todo se mide **respecto al color del pasto en cada cuadro**, en el espacio de co
 
 Procesa cada cuadro de 640 × 480 en **20 a 30 ms**.
 
+El [reporte técnico](docs/reporte_striker15.pdf) desarrolla el marco teórico (espacio Lab, morfología, momentos y tracción diferencial), el diseño mecánico y electrónico, y cada etapa del algoritmo.
+
 ## Navegación
 
 Una máquina de estados decide qué hacer en cada cuadro:
@@ -91,5 +93,5 @@ python3 robot.py               # 3. abre http://striker15.local:8000 y presiona 
 ```
 codigo/   Programa del robot (Python): visión, motores, estrategia y página en vivo
 cad/      SOLIDWORKS, STEP, STL para imprimir y tornillería
-docs/     Diagrama de conexiones y fotos
+docs/     Reporte técnico en PDF, diagrama de conexiones y fotos
 ```
