@@ -27,7 +27,7 @@ import os
 import cv2
 import numpy as np
 
-# ---------------- Ajustes ----------------
+# Ajustes
 VERDE_RELATIVO = 0.5        # un pixel es pasto si es al menos la mitad de verde (a*) que el pasto medido
 FRANJA_ROBOT = 400          # de esta fila hacia abajo está la garra: siempre cuenta como cancha
 
@@ -64,7 +64,7 @@ k15 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
 k_union = cv2.getStructuringElement(cv2.MORPH_RECT, (71, 71))
 
 
-# ---------------- 1. Pasto ----------------
+# 1. Pasto
 def medir_pasto(lab):
     """Color típico del pasto (L, a*, b*), medido abajo de la imagen. None si no se ve pasto."""
     h, w = lab.shape[:2]
@@ -87,7 +87,7 @@ def mascara_verde(lab, ref):
     return cv2.morphologyEx(verde.astype(np.uint8) * 255, cv2.MORPH_OPEN, k3)
 
 
-# ---------------- 2. Cancha ----------------
+# 2. Cancha
 def zona_cancha(verde, L=None):
     """Zona de la cancha (contorno convexo del pasto), la orilla lejana (para cada columna, la fila donde
     empieza el pasto; -1 si ahí no hay cancha) y el permiso: lugares arriba de la orilla donde algo tapa la
@@ -165,7 +165,7 @@ def zona_cancha(verde, L=None):
     return zona, orilla, permiso, linea
 
 
-# ---------------- 3. Pelota ----------------
+# 3. Pelota
 def buscar_pelotas(lab, zona, verde, ref, permiso=None, linea=None, lab_crudo=None, excluir=None):
     """Detector de pelota del lunes (el que sí la veía con la cámara del robot): manchas redondas con parte
     blanca dentro de la cancha. Lista de (x, y, radio, calificación), LA MEJOR PRIMERO: entre varias gana la
@@ -518,7 +518,7 @@ def mas_gruesa_que_su_linea(etiquetas, stats, mancha, bx, by, r):
     return 2 * r >= 2.5 * grosor
 
 
-# ---------------- 4. Porterías (lámina roja / lámina naranja) ----------------
+# 4. Porterías (lámina roja / lámina naranja)
 ARCHIVO_PORTERIAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "porterias.json")
 NOMBRES_META = ("roja", "naranja")
 
@@ -671,7 +671,7 @@ def estado_porterias():
             "roja": bool(PORTERIAS.get("roja")), "naranja": bool(PORTERIAS.get("naranja"))}
 
 
-# ---------------- Todo junto ----------------
+# Todo junto
 def analizar(frame):
     suave = cv2.GaussianBlur(frame, (5, 5), 0)
     lab = cv2.cvtColor(suave, cv2.COLOR_BGR2LAB)

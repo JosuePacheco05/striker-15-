@@ -1,4 +1,4 @@
-"""STRIKER-15 · Robot futbolista 4WD (Raspberry Pi 5) — modelo CAD exacto con CadQuery.
+"""STRIKER-15, robot futbolista 4WD (Raspberry Pi 5): modelo CAD con CadQuery.
 Genera sólidos B-rep (STEP) para SolidWorks: una pieza por archivo + ensamble completo, y STL para imprimir.
 
 Ejes del ensamble: X = ancho (izq-der), Y = largo (+Y = frente), Z = altura desde el piso. Unidades: mm.
@@ -16,7 +16,7 @@ OUT_STEP, OUT_STL = os.path.join(OUT, "STEP"), os.path.join(OUT, "STL_imprimir")
 for d in (OUT, OUT_STEP, OUT_STL):
     os.makedirs(d, exist_ok=True)
 
-# ============================== PARÁMETROS ==============================
+# Parámetros
 CH_W, CH_L, CH_T = 104.0, 115.0, 3.0       # chasis inferior (placa)
 TOP_L = 100.0                              # cubierta superior (mismo ancho)
 R_ESQ = 8.0                                # radio de esquinas de las placas
@@ -58,7 +58,7 @@ REPISA_DY = 6.0                            # repisa adelantada 6 mm respecto al 
 TILT = 30.0                                # cámara inclinada 30° hacia abajo
 
 
-# ============================== AYUDAS ==============================
+# Ayudas
 def caja(x0, x1, y0, y1, z0, z1):
     x0, x1 = sorted((x0, x1))
     y0, y1 = sorted((y0, y1))
@@ -97,17 +97,17 @@ def cortar(wp, cortes):
     return wp
 
 
-# ====================== 1) CHASIS INFERIOR (cunas + garra integradas) ======================
+# 1) Chasis inferior (cunas + garra integradas)
 # Marco local: placa de z = 0 a 3 (z = 0 es la cara de abajo); cunas y garra cuelgan hacia z negativo.
 ch = placa(CH_W, CH_L, CH_T, R_ESQ)
 
-# --- cunas de motor: túnel abierto hacia afuera, pared de tope interior, piso de 2 mm
+# cunas de motor: túnel abierto hacia afuera, pared de tope interior, piso de 2 mm
 for lado, y in MOT_POS:
     xe, xi = lado * CH_W / 2, lado * (CH_W / 2 - MOT_L)
     xw = xi - lado * PARED
     ch = ch.union(caja(xw, xe, y - TUN_W / 2 - PARED, y + TUN_W / 2 + PARED, -(TUN_H + PARED), 0.5))
 
-# --- garra en U: barra frontal + brazos + puntas inclinadas (perfil 2D extruido)
+# garra en U: barra frontal + brazos + puntas inclinadas (perfil 2D extruido)
 t, xi_g, xo_g = GARRA_T, GARRA_XI, GARRA_XI + GARRA_T
 a = math.radians(PUNTA_ANG)
 d = (-math.sin(a), math.cos(a))           # dirección de la punta derecha (hacia adentro y al frente)
@@ -136,7 +136,7 @@ for x in (-12.0, 12.0):
            .close().extrude(1.5, both=True).translate((x, 0, 0)))
     ch = ch.union(rib)
 
-# --- cortes
+# cortes
 cortes = []
 for lado, y in MOT_POS:
     xe, xi = lado * CH_W / 2, lado * (CH_W / 2 - MOT_L)
@@ -160,7 +160,7 @@ for x, y in [(-14, 35), (14, 35), (-14, -35), (14, -35), (8, -46), (36, -46)]:
     cortes.append(cil(3.0, x, y, -1, CH_T + 1))                                           # cinchos 2.5 mm drivers / buck
 chasis = cortar(ch, cortes)
 
-# ====================== 2) CUBIERTA SUPERIOR ======================
+# 2) Cubierta superior
 # Marco local: placa de z = 0 a 3; torretas de la Pi hacia arriba.
 top = placa(CH_W, TOP_L, CH_T, R_ESQ)
 for x, y in PI_HOLES:
@@ -180,7 +180,7 @@ try:
 except Exception as e:  # noqa: BLE001
     print("   (sin grabado de texto:", type(e).__name__, ")")
 
-# ====================== 3) MÁSTIL DE LA CÁMARA ======================
+# 3) Mástil de la cámara
 # Marco local: base de z = 0 a 5 centrada en (0, 0); repisa inclinada 30° arriba.
 k = math.tan(math.radians(TILT))
 
@@ -215,7 +215,7 @@ cortes = [cil(D_M3, x, 0, -1, BASE_T + 1) for x in (-MAST_TORN_X, MAST_TORN_X)]
 cortes += [hexa(5.7, x, 0, BASE_T - 2.6, BASE_T + 1) for x in (-MAST_TORN_X, MAST_TORN_X)]   # alojamiento tuerca M3
 mastil = cortar(mastil, cortes)
 
-# ====================== 4) TORNILLERÍA DE REFERENCIA (comprada) ======================
+# 4) Tornillería de referencia (comprada)
 separador = cortar(hexa(5.5, 0, 0, 0, SEP_H), [cil(2.5, 0, 0, -1, SEP_H + 1)])   # M3 x 30 H-H latón
 
 
@@ -229,7 +229,7 @@ tornillo_m3x8 = tornillo_allen(8.0)
 tornillo_m3x10 = tornillo_allen(10.0)
 tuerca_m3 = cortar(hexa(5.5, 0, 0, 0, 2.4), [cil(3.0, 0, 0, -1, 3.4)])
 
-# ====================== EXPORTAR ======================
+# Exportar
 piezas = {
     "01_chasis_inferior": chasis,
     "02_cubierta_superior": cubierta,
@@ -283,7 +283,7 @@ ruta_asm = os.path.join(OUT, "STRIKER15_ensamble.step")
 asm.export(ruta_asm)
 print("\nEnsamble:", ruta_asm)
 
-# ====================== RESUMEN ======================
+# Resumen
 bb = cq.Compound.makeCompound([chasis.val().moved(cq.Location(cq.Vector(0, 0, PLACA_Z))),
                                cubierta.val().moved(cq.Location(cq.Vector(0, 0, Z_TOP))),
                                mastil.val().moved(cq.Location(cq.Vector(0, MAST_Y, Z_TOP + CH_T)))]).BoundingBox()

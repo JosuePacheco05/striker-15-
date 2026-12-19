@@ -1,4 +1,4 @@
-# Prueba y ajuste de los 4 motores del STRIKER-15 — HAZLA CON LAS RUEDAS AL AIRE
+# Prueba y ajuste de los 4 motores del STRIKER-15. HAZLA CON LAS RUEDAS AL AIRE
 # Corre:  python3 prueba_motores.py
 #
 # Va lento y con calma: cada rueda arranca poco a poco, gira unos segundos y frena poco a poco.
@@ -16,7 +16,7 @@ import time
 import motores as M
 from motores import Chasis
 
-# ---------- Ajustes de la prueba ----------
+# Ajustes de la prueba
 VELOCIDAD = 0.3       # 0 a 1, velocidad pedida en la prueba (lenta). Si no arrancan, súbela a 0.5
 RAMPA = 1.5           # segundos para arrancar (y para frenar) poco a poco
 TIEMPO = 4.0          # segundos girando a velocidad fija

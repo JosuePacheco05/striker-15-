@@ -1,21 +1,19 @@
-# ==========================================================
-#  STRIKER-15 · Robot futbolista autónomo (Sistemas de Visión Artificial, IPN UPIIH)
-#  Busca LA pelota (blanca con manchas negras) en toda la cancha, la captura con la garra y la lleva a la
-#  portería elegida: la de fondo ROJO o la de fondo NARANJA (se reconocen por el color de su lámina).
-#  Sin redes neuronales: solo procesamiento de imágenes.
+# STRIKER-15, robot futbolista autónomo (Sistemas de Visión Artificial, IPN UPIIH)
+# Busca LA pelota (blanca con manchas negras) en toda la cancha, la captura con la garra y la lleva a la
+# portería elegida: la de fondo ROJO o la de fondo NARANJA (se reconocen por el color de su lámina).
+# Sin redes neuronales: solo procesamiento de imágenes.
 #
-#  En la Pi:   python3 robot.py        Vista en vivo:  http://striker15.local:8000
-#  Antes de jugar, en la página: ajusta la luz, guarda las porterías roja y naranja, elige en cuál meter gol
-#  y (una vez) guarda dónde se ve la pelota cuando está dentro de la garra.
-#  Para empezar: botón INICIAR de la página, botón de inicio del robot (GPIO17, pin 11 y GND) o Enter.
-#  Otra vez = detener.  Ctrl + C: salir.  Arranque automático al prender:  bash instalar_arranque.sh
+# En la Pi:   python3 robot.py        Vista en vivo:  http://striker15.local:8000
+# Antes de jugar, en la página: ajusta la luz, guarda las porterías roja y naranja, elige en cuál meter gol
+# y (una vez) guarda dónde se ve la pelota cuando está dentro de la garra.
+# Para empezar: botón INICIAR de la página, botón de inicio del robot (GPIO17, pin 11 y GND) o Enter.
+# Otra vez = detener.  Ctrl + C: salir.  Arranque automático al prender:  bash instalar_arranque.sh
 #
-#  Cómo anota: empuja la pelota hacia la portería, se echa para atrás, la vuelve a ver y la vuelve a empujar
-#  (a golpecitos) hasta meterla.
-#  Cómo busca: gira a pasitos (gira, se detiene a ver, gira...). En cuanto ve algo que parece la pelota se
-#  detiene y la confirma con varias fotos quietas; si es, va por ella. Si da la vuelta completa y no la ve,
-#  se orienta hacia donde se ve más cancha, avanza y vuelve a girar.
-# ==========================================================
+# Cómo anota: empuja la pelota hacia la portería, se echa para atrás, la vuelve a ver y la vuelve a empujar
+# (a golpecitos) hasta meterla.
+# Cómo busca: gira a pasitos (gira, se detiene a ver, gira...). En cuanto ve algo que parece la pelota se
+# detiene y la confirma con varias fotos quietas; si es, va por ella. Si da la vuelta completa y no la ve,
+# se orienta hacia donde se ve más cancha, avanza y vuelve a girar.
 import csv
 import os
 import threading
@@ -30,7 +28,7 @@ import vision as V
 import vista_camara as VC
 from motores import Chasis
 
-# ---------- Ajustes (se calibran en la cancha con la vista en vivo) ----------
+# Ajustes (se calibran en la cancha con la vista en vivo)
 ANCHO, ALTO = 640, 480
 PIN_BOTON = 17              # botón de inicio: GPIO17 (pin físico 11) y GND
 ESPERA_INICIO = 0           # 0 = espera el botón INICIAR. Pon por ejemplo 3 para que empiece solo a los 3 s
@@ -265,7 +263,7 @@ def main():
             dt = ahora - s["desde"]
             estado = s["estado"]
 
-            # --- ¿se está moviendo? compara con la imagen de hace medio segundo ---
+            # ¿se está moviendo? compara con la imagen de hace medio segundo
             chica = cv2.resize(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY), (80, 60)).astype(np.int16)
             historial.append((ahora, chica))
             vieja = next((img for t, img in historial if ahora - t <= 0.5), None)
@@ -277,7 +275,7 @@ def main():
                 s["quieto_desde"] = None
             atorado = s["quieto_desde"] is not None and ahora - s["quieto_desde"] > ATORADO_S
 
-            # --- botón de inicio, Enter, página o arranque automático: arranca o detiene ---
+            # botón de inicio, Enter, página o arranque automático: arranca o detiene
             if s["arranque"] is not None and ahora >= s["arranque"] and estado == "ESPERA":
                 s["arranque"] = None
                 pedido["cambio"] = True
@@ -301,7 +299,7 @@ def main():
                     cambiar("ESPERA")
                 estado, dt = s["estado"], 0.0
 
-            # --- paredes: chocó (avanza pero la imagen no cambia) o tiene la pared pegada enfrente ---
+            # paredes: chocó (avanza pero la imagen no cambia) o tiene la pared pegada enfrente
             def evitar_pared(motivo):
                 print(f"   {motivo}: me echo para atrás")
                 s["lado_libre"] = lado_con_mas_cancha(r["verde"])
@@ -338,7 +336,7 @@ def main():
                 empezar_busqueda()
             estado, dt = s["estado"], ahora - s["desde"]
 
-            # --- ¿todavía trae la pelota? (mientras busca la portería o la lleva) ---
+            # ¿todavía trae la pelota? (mientras busca la portería o la lleva)
             if estado == "BUSCAR_PORTERIA":
                 if en_garra:
                     s["garra_vista"], s["fuera_garra"] = True, 0
@@ -355,7 +353,7 @@ def main():
                     cambiar("RETROCEDER_BUSCAR")
                 estado, dt = s["estado"], ahora - s["desde"]
 
-            # --- máquina de estados ---
+            # máquina de estados
             if estado in ("ESPERA", "GOL"):
                 parar()
 
@@ -633,7 +631,7 @@ def main():
                         else:
                             cambiar("RETRO_RECTO")
 
-            # --- vista en vivo ---
+            # vista en vivo
             cuadros += 1
             if ahora - t_fps >= 1.0:
                 fps, cuadros, t_fps = cuadros / (ahora - t_fps), 0, ahora

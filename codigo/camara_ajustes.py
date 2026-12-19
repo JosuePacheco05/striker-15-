@@ -11,7 +11,7 @@ import struct
 
 ARCHIVO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "camara_config.json")
 
-# --- Números del driver V4L2 (de linux/videodev2.h) ---
+# Números del driver V4L2 (de linux/videodev2.h)
 _FMT_QUERY = "<II32siiiiI2I"          # struct v4l2_queryctrl (68 bytes)
 _FMT_CTRL = "<Ii"                     # struct v4l2_control (8 bytes)
 _FMT_MENU = "<II32sI"                 # struct v4l2_querymenu (44 bytes)
@@ -149,7 +149,7 @@ def _orden(k):
     return 0 if ("auto" in k or "automatic" in k) else 1
 
 
-# ---------- Lo que usa vista_camara.py ----------
+# Lo que usa vista_camara.py
 _cam = None
 
 
