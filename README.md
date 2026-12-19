@@ -10,10 +10,7 @@ Proyecto de Sistemas de Visión Artificial, Ingeniería Mecatrónica, IPN UPIIH.
   <img src="docs/fotos/cancha.jpg" width="32%" alt="El robot en la cancha de pasto sintético con el balón al centro"/>
 </p>
 
-<p align="center">
-  <a href="docs/video.mp4"><img src="docs/video_portada.jpg" width="35%" alt="STRIKER-15 llevando el balón"/></a>
-  <br><sub>▶ Video en funcionamiento</sub>
-</p>
+https://github.com/user-attachments/assets/d89c4fae-bf3a-4891-9baf-93213a34ef2d
 
 ## Requisitos
 
